@@ -1,0 +1,46 @@
+# Docker Compose für TikTok Reel Creator
+version: '3.8'
+
+services:
+  # Development Service
+  tiktok-reel-creator-dev:
+    build:
+      context: .
+      target: development
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - VITE_APP_TITLE=TikTok Reel Creator (Dev)
+    profiles:
+      - dev
+
+  # Production Service
+  tiktok-reel-creator-prod:
+    build:
+      context: .
+      target: production
+    ports:
+      - "80:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    profiles:
+      - prod
+
+
+  video-render-api:
+    build:
+      context: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+networks:
+  default:
+    name: tiktok-reel-creator-network
